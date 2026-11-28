@@ -1,0 +1,17 @@
+name: zsk-too-fast
+description: Pre-publish ZSK rollover that signs with the new key one hour after publishing it.
+zone: example.test.
+start: "2027-01-01T00:00:00Z"
+query: www.example.test.
+ttl: {dnskey: 86400, data: 3600, ds: 86400}
+dprp: 300
+dprp_parent: 600
+keys:
+  ksk: {role: ksk, algorithm: 15, seed: 11, initial: [published, signing, ds]}
+  old-zsk: {role: zsk, algorithm: 15, seed: 21, initial: [published, signing]}
+  new-zsk: {role: zsk, algorithm: 15, seed: 22, initial: []}
+events:
+  - {at: 0, action: publish-key, key: new-zsk}
+  - {at: 3600, action: start-signing, key: new-zsk}
+  - {at: 3600, action: stop-signing, key: old-zsk}
+  - {at: 7200, action: remove-key, key: old-zsk}

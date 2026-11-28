@@ -1,0 +1,19 @@
+name: double-ds
+description: "RFC 7583 minimum timeline for double-ds"
+zone: example.test.
+start: "2027-01-01T00:00:00Z"
+query: www.example.test.
+ttl: {dnskey: 86400, data: 3600, ds: 172800}
+dprp: 300
+dprp_parent: 600
+keys:
+  old-ksk: {role: ksk, algorithm: 15, seed: 11, initial: [published, signing, ds]}
+  new-ksk: {role: ksk, algorithm: 15, seed: 12, initial: []}
+  zsk: {role: zsk, algorithm: 15, seed: 21, initial: [published, signing]}
+events:
+  - {at: 0, action: add-ds, key: new-ksk}
+  - {at: 173400, action: publish-key, key: new-ksk}
+  - {at: 173400, action: start-signing, key: new-ksk}
+  - {at: 173400, action: stop-signing, key: old-ksk}
+  - {at: 173400, action: remove-key, key: old-ksk}
+  - {at: 260100, action: remove-ds, key: old-ksk}
